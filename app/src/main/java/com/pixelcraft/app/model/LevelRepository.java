@@ -1,0 +1,556 @@
+package com.pixelcraft.app.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Todos los niveles del juego. Cada nivel tiene 4 ejercicios de completar.
+ * Python, Java, C++, C, HTML y CSS tienen 5 niveles; JavaScript y C#, 2.
+ * SQL, Rust, R y Kotlin (5 niveles cada uno) están en ExtraLevels.
+ *
+ * Reglas para añadir ejercicios:
+ *  - el código lleva UN solo "___" (el hueco que el jugador escribe);
+ *  - la respuesta debe estar entre las opciones (son las pistas);
+ *  - si hay varias respuestas válidas se separan con "|".
+ */
+public final class LevelRepository {
+
+    private LevelRepository() {}
+
+    public static List<Level> createLevels() {
+        List<Level> all = new ArrayList<>();
+        all.addAll(python());
+        all.addAll(java());
+        all.addAll(cpp());
+        all.addAll(c());
+        all.addAll(html());
+        all.addAll(css());
+        all.addAll(javascript());
+        all.addAll(csharp());
+        all.addAll(ExtraLevels.all()); // SQL, Rust, R y Kotlin
+        return List.copyOf(all);
+    }
+
+    /** Los niveles de un lenguaje, en orden. */
+    public static List<Level> forLanguage(List<Level> all, Language language) {
+        return all.stream().filter(l -> l.language() == language).toList();
+    }
+
+    private static Exercise ex(String instruction, String code, String answer,
+                               String explanation, String... options) {
+        return new Exercise(instruction, code, answer, List.of(options), explanation);
+    }
+
+    private static Level lv(Language lang, int number, String title, Exercise... exercises) {
+        return new Level(number, title, lang, List.of(exercises));
+    }
+
+    // ------------------------------------------------------------------ PYTHON
+    private static List<Level> python() {
+        Language L = Language.PYTHON;
+        return List.of(
+            lv(L, 1, "Hola, Python",
+                ex("Muestra un mensaje en pantalla", "___(\"Hola mundo\")", "print",
+                   "print() escribe texto en la consola de Python.",
+                   "print", "echo", "console", "printf"),
+                ex("Guarda el número 15 en la variable edad", "edad ___ 15", "=",
+                   "Un solo = asigna un valor a una variable.",
+                   "=", "==", ":", "=>"),
+                ex("Repite el código 3 veces", "for i in ___(3):\n    print(i)", "range",
+                   "range(3) genera los números 0, 1 y 2.",
+                   "range", "loop", "repeat", "times"),
+                ex("Crea una función llamada saludar", "___ saludar():\n    print(\"Hola\")", "def",
+                   "En Python las funciones se definen con def.",
+                   "def", "function", "fun", "func")),
+            lv(L, 2, "Variables y tipos",
+                ex("Convierte el texto \"5\" en un número entero", "n = ___(\"5\")", "int",
+                   "int() convierte un texto o decimal en número entero.",
+                   "int", "str", "float", "num"),
+                ex("Pide un dato al usuario", "nombre = ___(\"Tu nombre: \")", "input",
+                   "input() espera a que el usuario escriba algo y lo devuelve.",
+                   "input", "scan", "read", "ask"),
+                ex("Obtén cuántos elementos tiene la lista", "print(___(frutas))", "len",
+                   "len() devuelve la longitud de una lista o un texto.",
+                   "len", "size", "count", "length"),
+                ex("Escribe un comentario", "___ esto es un comentario", "#",
+                   "En Python los comentarios empiezan con #.",
+                   "#", "//", "--", "/*")),
+            lv(L, 3, "Condiciones",
+                ex("Ejecuta el bloque si la edad es 18 o más", "___ edad >= 18:\n    print(\"Adulto\")", "if",
+                   "if evalúa una condición y ejecuta su bloque si es verdadera.",
+                   "if", "when", "check", "cond"),
+                ex("Ejecuta esto cuando la condición no se cumple",
+                   "if x > 5:\n    print(\"grande\")\n___:\n    print(\"chico\")", "else",
+                   "else se ejecuta cuando ninguna condición anterior fue verdadera.",
+                   "else", "otherwise", "elif", "then"),
+                ex("Añade una segunda condición intermedia",
+                   "if x > 5:\n    print(\"mayor\")\n___ x == 5:\n    print(\"igual\")", "elif",
+                   "elif significa \"si no, y si...\" y evita anidar muchos if.",
+                   "elif", "elseif", "else if", "orif"),
+                ex("Exige que se cumplan las dos condiciones", "if a > 0 ___ b > 0:", "and",
+                   "and es verdadero solo si ambos lados son verdaderos.",
+                   "and", "&&", "&", "also")),
+            lv(L, 4, "Bucles y listas",
+                ex("Añade un elemento al final de la lista", "frutas.___(\"uva\")", "append",
+                   "append() agrega un elemento al final de la lista.",
+                   "append", "add", "push", "insert"),
+                ex("Repite mientras x sea menor que 5", "___ x < 5:\n    x += 1", "while",
+                   "while repite su bloque mientras la condición sea verdadera.",
+                   "while", "until", "loop", "for"),
+                ex("Recorre cada elemento de la lista", "for fruta ___ frutas:\n    print(fruta)", "in",
+                   "for ... in recorre uno por uno los elementos.",
+                   "in", "of", "from", "each"),
+                ex("Sal del bucle inmediatamente",
+                   "for i in range(10):\n    if i == 3:\n        ___", "break",
+                   "break termina el bucle sin completar las vueltas que faltan.",
+                   "break", "stop", "exit", "return")),
+            lv(L, 5, "Funciones y clases",
+                ex("Devuelve el doble de x desde la función", "def doble(x):\n    ___ x * 2", "return",
+                   "return entrega un resultado a quien llamó a la función.",
+                   "return", "give", "output", "send"),
+                ex("Importa la librería math", "___ math", "import",
+                   "import trae módulos y librerías para usarlos.",
+                   "import", "include", "using", "require"),
+                ex("Define una clase llamada Perro", "___ Perro:\n    pass", "class",
+                   "class crea una nueva plantilla para objetos.",
+                   "class", "object", "struct", "def"),
+                ex("El constructor de una clase se llama",
+                   "class Perro:\n    def ___(self, nombre):\n        self.nombre = nombre", "__init__",
+                   "__init__ se ejecuta al crear un objeto nuevo.",
+                   "__init__", "init", "constructor", "__new_obj__"))
+        );
+    }
+
+    // -------------------------------------------------------------------- JAVA
+    private static List<Level> java() {
+        Language L = Language.JAVA;
+        return List.of(
+            lv(L, 1, "Java desde cero",
+                ex("El punto de entrada del programa", "public static void ___(String[] args) {", "main",
+                   "Java empieza a ejecutar el programa en el método main.",
+                   "main", "start", "run", "init"),
+                ex("Imprime una línea con salto", "System.out.___(\"Hola\");", "println",
+                   "println imprime el texto y baja a la siguiente línea.",
+                   "println", "log", "echo", "write"),
+                ex("Declara un número entero", "___ numero = 10;", "int",
+                   "int guarda números enteros en Java.",
+                   "int", "number", "integer", "num"),
+                ex("Crea un arreglo de 3 textos", "String[] frutas = ___ String[3];", "new",
+                   "new reserva memoria para crear el arreglo.",
+                   "new", "create", "make", "alloc")),
+            lv(L, 2, "Variables y tipos",
+                ex("Declara una variable de texto", "___ nombre = \"Ana\";", "String",
+                   "String (con S mayúscula) es el tipo de los textos.",
+                   "String", "string", "text", "Text"),
+                ex("Declara un número con decimales", "___ precio = 9.99;", "double",
+                   "double guarda números con decimales.",
+                   "double", "decimal", "real", "number"),
+                ex("Declara un valor verdadero o falso", "___ activo = true;", "boolean",
+                   "boolean solo puede valer true o false.",
+                   "boolean", "bool", "bit", "truth"),
+                ex("Haz que el valor nunca pueda cambiar", "___ int MAX = 100;", "final",
+                   "final convierte la variable en una constante.",
+                   "final", "const", "static", "fixed")),
+            lv(L, 3, "Condiciones y bucles",
+                ex("Ejecuta el bloque si la edad es mayor que 17", "___ (edad > 17) {", "if",
+                   "if ejecuta su bloque cuando la condición es verdadera.",
+                   "if", "when", "check", "case"),
+                ex("Compara dos textos correctamente", "if (a.___(b)) {", "equals",
+                   "Los textos se comparan con equals(), no con ==.",
+                   "equals", "==", "compare", "same"),
+                ex("Repite 5 veces", "___ (int i = 0; i < 5; i++) {", "for",
+                   "for junta inicio, condición y avance en una sola línea.",
+                   "for", "loop", "repeat", "while"),
+                ex("Elige entre varios casos", "___ (dia) {\n    case 1: break;\n}", "switch",
+                   "switch compara una variable contra varios case.",
+                   "switch", "select", "choose", "match")),
+            lv(L, 4, "Métodos y arreglos",
+                ex("Un método que no devuelve nada", "public static ___ saludar() {", "void",
+                   "void indica que el método no devuelve ningún valor.",
+                   "void", "null", "none", "empty"),
+                ex("Obtén la longitud del arreglo", "int n = numeros.___;", "length",
+                   "En los arreglos length es un atributo, sin paréntesis.",
+                   "length", "size()", "length()", "count"),
+                ex("Importa la clase ArrayList", "___ java.util.ArrayList;", "import",
+                   "import permite usar clases de otros paquetes.",
+                   "import", "include", "using", "use"),
+                ex("Devuelve la suma desde el método",
+                   "public static int suma(int a, int b) {\n    ___ a + b;\n}", "return",
+                   "return entrega el resultado al que llamó al método.",
+                   "return", "give", "out", "send")),
+            lv(L, 5, "Clases y objetos",
+                ex("Define una clase llamada Perro", "public ___ Perro {", "class",
+                   "class declara una clase, la plantilla de los objetos.",
+                   "class", "object", "def", "struct"),
+                ex("Refiérete al objeto actual", "___.nombre = nombre;", "this",
+                   "this es el objeto sobre el que se está ejecutando el código.",
+                   "this", "self", "me", "my"),
+                ex("Haz que Perro herede de Animal", "class Perro ___ Animal {", "extends",
+                   "extends crea una subclase que hereda de otra clase.",
+                   "extends", "inherits", "implements", "super"),
+                ex("Oculta el atributo fuera de la clase", "___ String nombre;", "private",
+                   "private solo permite acceder desde dentro de la propia clase.",
+                   "private", "hidden", "secret", "local"))
+        );
+    }
+
+    // --------------------------------------------------------------------- C++
+    private static List<Level> cpp() {
+        Language L = Language.CPP;
+        return List.of(
+            lv(L, 1, "Poder en C++",
+                ex("Importa la librería de entrada y salida", "#include <___>", "iostream",
+                   "iostream trae cout y cin para leer y escribir.",
+                   "iostream", "stdio.h", "console", "system"),
+                ex("Imprime en pantalla", "std::___ << \"Hola\";", "cout",
+                   "cout es la salida estándar de C++.",
+                   "cout", "print", "out", "cin"),
+                ex("Obtén la dirección de memoria de x", "int* p = ___x;", "&",
+                   "El operador & devuelve la dirección de una variable.",
+                   "&", "*", "@", "#"),
+                ex("Aumenta i en uno en cada vuelta", "for (int i = 0; i < 5; ___) {", "i++",
+                   "i++ suma 1 a i después de cada repetición.",
+                   "i++", "i+", "i=", "i=>")),
+            lv(L, 2, "Variables",
+                ex("Declara una variable de texto", "std::___ nombre = \"Ana\";", "string",
+                   "std::string guarda textos en C++.",
+                   "string", "String", "text", "char"),
+                ex("Declara un número con decimales", "___ pi = 3.14;", "double",
+                   "double guarda números con decimales.",
+                   "double", "decimal", "real", "num"),
+                ex("Lee un valor del teclado", "std::cin ___ edad;", ">>",
+                   "cin usa >> para recibir datos; cout usa <<.",
+                   ">>", "<<", "=", "->"),
+                ex("Haz que el valor no pueda cambiar", "___ int MAX = 10;", "const",
+                   "const convierte la variable en una constante.",
+                   "const", "final", "fixed", "static")),
+            lv(L, 3, "Control de flujo",
+                ex("Ejecuta el bloque si x es positivo", "___ (x > 0) {", "if",
+                   "if ejecuta su bloque cuando la condición es verdadera.",
+                   "if", "when", "check", "cond"),
+                ex("Repite mientras x sea menor que 10", "___ (x < 10) {", "while",
+                   "while repite mientras la condición se cumpla.",
+                   "while", "until", "loop", "repeat"),
+                ex("Exige que se cumplan las dos condiciones", "if (a > 0 ___ b > 0) {", "&&",
+                   "&& es el \"y\" lógico: ambos lados deben ser verdaderos.",
+                   "&&", "||", "!=", "=>"),
+                ex("Sal del bucle", "while (true) {\n    ___;\n}", "break",
+                   "break termina el bucle inmediatamente.",
+                   "break", "stop", "exit", "end")),
+            lv(L, 4, "Funciones y vectores",
+                ex("Importa la librería de vectores", "#include <___>", "vector",
+                   "vector es el arreglo dinámico de la librería estándar.",
+                   "vector", "list", "array_list", "vec"),
+                ex("Añade un 5 al final del vector", "numeros.___(5);", "push_back",
+                   "push_back agrega un elemento al final del vector.",
+                   "push_back", "append", "add", "push"),
+                ex("Una función que no devuelve nada", "___ saludar() {", "void",
+                   "void indica que la función no devuelve ningún valor.",
+                   "void", "null", "none", "empty"),
+                ex("Pasa x por referencia para modificarlo", "void duplicar(int ___ x) {", "&",
+                   "int& recibe la variable original en vez de una copia.",
+                   "&", "*", "@", "%")),
+            lv(L, 5, "Clases y punteros",
+                ex("Define una clase llamada Coche", "___ Coche {", "class",
+                   "class declara una clase en C++.",
+                   "class", "object", "type", "def"),
+                ex("Haz el atributo accesible desde fuera",
+                   "class Coche {\n___:\n    int velocidad;\n};", "public",
+                   "public permite acceder a los miembros desde cualquier parte.",
+                   "public", "open", "global", "shared"),
+                ex("Libera la memoria reservada con new", "___ p;", "delete",
+                   "delete libera la memoria que se pidió con new.",
+                   "delete", "free", "remove", "clear"),
+                ex("Accede a un miembro a través de un puntero", "p ___ velocidad = 10;", "->",
+                   "-> es la forma corta de (*p).miembro.",
+                   "->", ".", "::", "=>"))
+        );
+    }
+
+    // ----------------------------------------------------------------------- C
+    private static List<Level> c() {
+        Language L = Language.C;
+        return List.of(
+            lv(L, 1, "Hola, C",
+                ex("Importa la librería estándar de entrada y salida", "#include <___.h>", "stdio",
+                   "stdio.h trae printf y scanf.",
+                   "stdio", "iostream", "stdlib", "conio"),
+                ex("El punto de entrada del programa", "int ___() {", "main",
+                   "Todo programa en C empieza en la función main.",
+                   "main", "start", "run", "init"),
+                ex("Imprime un mensaje en pantalla", "___(\"Hola\\n\");", "printf",
+                   "printf escribe texto formateado en la consola.",
+                   "printf", "print", "cout", "echo"),
+                ex("Termina main indicando que todo salió bien", "___ 0;", "return",
+                   "return 0 le dice al sistema que no hubo errores.",
+                   "return", "exit", "end", "stop")),
+            lv(L, 2, "Variables",
+                ex("Declara un número entero", "___ edad = 20;", "int",
+                   "int guarda números enteros.",
+                   "int", "integer", "num", "number"),
+                ex("Declara una sola letra", "___ letra = 'A';", "char",
+                   "char guarda un único carácter.",
+                   "char", "character", "string", "letter"),
+                ex("Imprime un entero con printf", "printf(\"%___\", edad);", "d|i",
+                   "%d es el marcador para imprimir enteros.",
+                   "d", "s", "f", "c"),
+                ex("Lee un número del teclado", "scanf(\"%d\", ___edad);", "&",
+                   "scanf necesita la dirección de la variable, por eso lleva &.",
+                   "&", "*", "@", "#")),
+            lv(L, 3, "Condiciones y bucles",
+                ex("Ejecuta esto cuando la condición no se cumple",
+                   "if (x > 0) {\n    printf(\"si\");\n} ___ {\n    printf(\"no\");\n}", "else",
+                   "else se ejecuta cuando el if fue falso.",
+                   "else", "otherwise", "elif", "then"),
+                ex("Repite 5 veces", "___ (int i = 0; i < 5; i++) {", "for",
+                   "for junta inicio, condición y avance.",
+                   "for", "loop", "repeat", "each"),
+                ex("Ejecuta el bloque al menos una vez", "___ {\n    i++;\n} while (i < 3);", "do",
+                   "do ... while revisa la condición al final del bloque.",
+                   "do", "loop", "repeat", "run"),
+                ex("La opción por defecto de un switch",
+                   "switch (n) {\n    case 1: break;\n    ___: break;\n}", "default",
+                   "default se ejecuta si ningún case coincide.",
+                   "default", "else", "other", "otherwise")),
+            lv(L, 4, "Arreglos y cadenas",
+                ex("Obtén la longitud de un texto", "int n = ___(texto);", "strlen",
+                   "strlen cuenta los caracteres de una cadena.",
+                   "strlen", "len", "length", "size"),
+                ex("Importa la librería de cadenas", "#include <___.h>", "string",
+                   "string.h trae strlen, strcpy, strcmp...",
+                   "string", "text", "str", "chars"),
+                ex("Accede al primer elemento del arreglo", "numeros[___] = 10;", "0",
+                   "Los arreglos empiezan en el índice 0.",
+                   "0", "1", "-1", "10"),
+                ex("Copia un texto en otro", "___(destino, origen);", "strcpy",
+                   "strcpy copia el contenido de origen dentro de destino.",
+                   "strcpy", "copy", "strcopy", "memcopy")),
+            lv(L, 5, "Punteros y memoria",
+                ex("Declara un puntero a entero", "int ___p;", "*",
+                   "El * en una declaración crea un puntero.",
+                   "*", "&", "@", "#"),
+                ex("Reserva memoria dinámica", "int* p = ___(sizeof(int));", "malloc",
+                   "malloc pide memoria al sistema mientras el programa corre.",
+                   "malloc", "alloc", "new", "create"),
+                ex("Libera la memoria reservada", "___(p);", "free",
+                   "free devuelve al sistema la memoria que pediste con malloc.",
+                   "free", "delete", "release", "clear"),
+                ex("Crea un tipo que agrupa varios datos",
+                   "___ Punto {\n    int x;\n    int y;\n};", "struct",
+                   "struct agrupa variables relacionadas bajo un solo nombre.",
+                   "struct", "class", "record", "type"))
+        );
+    }
+
+    // -------------------------------------------------------------------- HTML
+    private static List<Level> html() {
+        Language L = Language.HTML;
+        return List.of(
+            lv(L, 1, "Tu primera página",
+                ex("Declara que el documento es HTML5", "<!___ html>", "DOCTYPE",
+                   "<!DOCTYPE html> le dice al navegador qué versión de HTML usar.",
+                   "DOCTYPE", "HTML", "DOC", "TYPE"),
+                ex("Crea el título más grande de la página", "<___>Mi sitio</h1>", "h1",
+                   "h1 es el encabezado principal; existen de h1 a h6.",
+                   "h1", "title", "head", "big"),
+                ex("Escribe un párrafo", "<___>Hola a todos</p>", "p",
+                   "p define un párrafo de texto.",
+                   "p", "para", "text", "pg"),
+                ex("Pon el nombre que aparece en la pestaña", "<___>Mi página</title>", "title",
+                   "title es el texto de la pestaña del navegador.",
+                   "title", "name", "tab", "head")),
+            lv(L, 2, "Enlaces e imágenes",
+                ex("Crea un enlace", "<___ href=\"https://pixelcraft.dev\">Visita</a>", "a",
+                   "La etiqueta a (anchor) crea enlaces con href.",
+                   "a", "link", "href", "url"),
+                ex("Indica de dónde viene la imagen", "<img ___=\"gato.png\">", "src",
+                   "src es la ruta del archivo de la imagen.",
+                   "src", "href", "link", "path"),
+                ex("Añade el texto alternativo de la imagen", "<img src=\"gato.png\" ___=\"Un gato\">", "alt",
+                   "alt describe la imagen a quien no puede verla.",
+                   "alt", "text", "name", "desc"),
+                ex("Haz un salto de línea", "Hola<___>mundo", "br",
+                   "br inserta un salto de línea y no necesita cierre.",
+                   "br", "lb", "nl", "break")),
+            lv(L, 3, "Listas y estructura",
+                ex("Crea una lista con viñetas", "<___>\n  <li>Uno</li>\n  <li>Dos</li>\n</ul>", "ul",
+                   "ul es una lista sin orden; ol sería numerada.",
+                   "ul", "ol", "list", "li"),
+                ex("Escribe un elemento de la lista", "<ul>\n  <___>Manzana</li>\n</ul>", "li",
+                   "li es cada elemento dentro de ul u ol.",
+                   "li", "item", "el", "list"),
+                ex("Crea un contenedor de bloque genérico", "<___>\n  <p>Hola</p>\n</div>", "div",
+                   "div agrupa elementos para organizarlos o darles estilo.",
+                   "div", "box", "block", "group"),
+                ex("Abre la cabecera de la página", "<___>\n  <title>Hola</title>\n</head>", "head",
+                   "head contiene información que no se muestra directamente.",
+                   "head", "top", "meta", "start")),
+            lv(L, 4, "Formularios",
+                ex("Define el tipo de campo", "<input ___=\"text\">", "type",
+                   "type decide si es texto, número, contraseña, etc.",
+                   "type", "kind", "input", "format"),
+                ex("Crea un formulario", "<___ action=\"/enviar\">\n</form>", "form",
+                   "form agrupa los campos que se envían juntos.",
+                   "form", "input", "submit", "send"),
+                ex("Crea un botón", "<___>Enviar</button>", "button",
+                   "button crea un botón en la página.",
+                   "button", "btn", "click", "submit"),
+                ex("Escribe la etiqueta de un campo", "<___ for=\"nombre\">Nombre</label>", "label",
+                   "label describe un campo y mejora la accesibilidad.",
+                   "label", "text", "name", "tag")),
+            lv(L, 5, "Semántica y tablas",
+                ex("Marca el menú de navegación", "<___>\n  <a href=\"#\">Inicio</a>\n</nav>", "nav",
+                   "nav indica un bloque de enlaces de navegación.",
+                   "nav", "menu", "links", "navbar"),
+                ex("Escribe el pie de página", "<___>Hecho con PixelCraft</footer>", "footer",
+                   "footer es el pie de la página o de una sección.",
+                   "footer", "bottom", "end", "foot"),
+                ex("Crea una fila de la tabla", "<table>\n  <___>\n    <td>1</td>\n  </tr>\n</table>", "tr",
+                   "tr es una fila (table row) y td cada celda.",
+                   "tr", "row", "td", "th"),
+                ex("Pon el texto con énfasis", "<___>importante</em>", "em",
+                   "em resalta el texto con énfasis, normalmente en cursiva.",
+                   "em", "it", "cur", "slant"))
+        );
+    }
+
+    // --------------------------------------------------------------------- CSS
+    private static List<Level> css() {
+        Language L = Language.CSS;
+        return List.of(
+            lv(L, 1, "Primeros estilos",
+                ex("Cambia el color del texto", "p {\n  ___: red;\n}", "color",
+                   "color cambia el color del texto.",
+                   "color", "text-color", "font-color", "fg"),
+                ex("Cambia el color de fondo", "body {\n  ___: black;\n}", "background-color|background",
+                   "background-color pinta el fondo del elemento.",
+                   "background-color", "bg-color", "back-color", "fill"),
+                ex("Cambia el tamaño de la letra", "h1 {\n  ___: 32px;\n}", "font-size",
+                   "font-size controla el tamaño del texto.",
+                   "font-size", "text-size", "size", "font"),
+                ex("Centra el texto", "h1 {\n  text-align: ___;\n}", "center",
+                   "text-align: center centra el texto horizontalmente.",
+                   "center", "middle", "centre", "mid")),
+            lv(L, 2, "Selectores",
+                ex("Selecciona los elementos con class=\"boton\"", "___boton {\n  color: blue;\n}", ".",
+                   "El punto selecciona por clase.",
+                   ".", "#", "*", "@"),
+                ex("Selecciona el elemento con id=\"menu\"", "___menu {\n  color: blue;\n}", "#",
+                   "La almohadilla # selecciona por id.",
+                   "#", ".", "&", "~"),
+                ex("Selecciona todos los elementos", "___ {\n  margin: 0;\n}", "*",
+                   "El asterisco * selecciona absolutamente todo.",
+                   "*", "all", ".", "%"),
+                ex("Estilo al pasar el mouse sobre un enlace", "a:___ {\n  color: gold;\n}", "hover",
+                   ":hover se activa cuando el mouse está encima.",
+                   "hover", "mouse", "over", "point")),
+            lv(L, 3, "La caja y los espacios",
+                ex("Espacio interior entre el contenido y el borde", ".caja {\n  ___: 16px;\n}", "padding",
+                   "padding es el relleno interior de la caja.",
+                   "padding", "margin", "space", "inner"),
+                ex("Espacio exterior alrededor de la caja", ".caja {\n  ___: 24px;\n}", "margin",
+                   "margin separa la caja de los elementos vecinos.",
+                   "margin", "padding", "gap", "outer"),
+                ex("Dibuja un borde", ".caja {\n  ___: 2px solid white;\n}", "border",
+                   "border define grosor, estilo y color del borde.",
+                   "border", "line", "stroke", "frame"),
+                ex("Redondea las esquinas", ".caja {\n  ___: 12px;\n}", "border-radius",
+                   "border-radius suaviza las esquinas.",
+                   "border-radius", "round", "corner", "radius")),
+            lv(L, 4, "Flexbox",
+                ex("Activa flexbox en el contenedor", ".fila {\n  display: ___;\n}", "flex",
+                   "display: flex organiza los hijos en una fila o columna.",
+                   "flex", "flexbox", "row", "inline"),
+                ex("Coloca los elementos en columna", ".fila {\n  display: flex;\n  flex-direction: ___;\n}", "column",
+                   "flex-direction: column apila los elementos en vertical.",
+                   "column", "vertical", "down", "col"),
+                ex("Separa los elementos repartiendo el espacio entre ellos",
+                   ".fila {\n  display: flex;\n  justify-content: ___;\n}", "space-between",
+                   "space-between deja el espacio sobrante entre los elementos.",
+                   "space-between", "between", "spread", "gap"),
+                ex("Alinea los elementos al centro en el eje vertical",
+                   ".fila {\n  display: flex;\n  ___: center;\n}", "align-items",
+                   "align-items alinea en el eje cruzado (vertical en una fila).",
+                   "align-items", "vertical-align", "align", "items-center")),
+            lv(L, 5, "Efectos y adaptación",
+                ex("Haz que el cambio sea suave", ".btn {\n  ___: 0.3s;\n}", "transition",
+                   "transition anima los cambios de estilo con suavidad.",
+                   "transition", "animate", "speed", "delay"),
+                ex("Hazlo semitransparente", ".fantasma {\n  ___: 0.5;\n}", "opacity",
+                   "opacity va de 0 (invisible) a 1 (sólido).",
+                   "opacity", "alpha", "visible", "fade"),
+                ex("Aplica estilos solo en pantallas pequeñas", "@___ (max-width: 600px) {\n  body { font-size: 14px; }\n}", "media",
+                   "@media aplica estilos según el tamaño de la pantalla.",
+                   "media", "query", "screen", "responsive"),
+                ex("Usa una variable CSS", ":root {\n  --azul: #38719b;\n}\nh1 {\n  color: ___(--azul);\n}", "var",
+                   "var() lee el valor de una variable CSS.",
+                   "var", "use", "get", "variable"))
+        );
+    }
+
+    // -------------------------------------------------------------- JAVASCRIPT
+    private static List<Level> javascript() {
+        Language L = Language.JAVASCRIPT;
+        return List.of(
+            lv(L, 1, "Mundo JavaScript",
+                ex("Muestra un mensaje en la consola", "console.___(\"Hola\");", "log",
+                   "console.log() imprime en la consola del navegador.",
+                   "log", "print", "write", "echo"),
+                ex("Declara una variable moderna", "___ nombre = \"Ana\";", "let",
+                   "let declara una variable cuyo valor puede cambiar.",
+                   "let", "int", "string", "dim"),
+                ex("Compara valor y tipo exactamente", "if (edad ___ 18) {", "===",
+                   "=== compara valor y tipo; == solo compara el valor.",
+                   "=", "==", "===", "=>"),
+                ex("Crea una función flecha", "const doble = (x) ___ x * 2;", "=>",
+                   "La flecha => define funciones cortas en JavaScript.",
+                   "=>", "->", "::", "=")),
+            lv(L, 2, "Funciones y arreglos",
+                ex("Añade un elemento al final del arreglo", "lista.___(4);", "push",
+                   "push agrega un elemento al final del arreglo.",
+                   "push", "add", "append", "insert"),
+                ex("Ejecuta algo por cada elemento", "lista.___((x) => console.log(x));", "forEach",
+                   "forEach llama a una función con cada elemento.",
+                   "forEach", "each", "loop", "iterate"),
+                ex("Declara una constante", "___ PI = 3.14;", "const",
+                   "const crea una variable que no se puede reasignar.",
+                   "const", "final", "fixed", "def"),
+                ex("Busca un elemento de la página por su id", "document.___(\"menu\");", "getElementById",
+                   "getElementById devuelve el elemento con ese id.",
+                   "getElementById", "getId", "findById", "select"))
+        );
+    }
+
+    // ---------------------------------------------------------------------- C#
+    private static List<Level> csharp() {
+        Language L = Language.CSHARP;
+        return List.of(
+            lv(L, 1, "Maestro de C#",
+                ex("Escribe una línea en consola", "Console.___(\"Hola\");", "WriteLine",
+                   "Console.WriteLine imprime y salta de línea.",
+                   "WriteLine", "println", "log", "Print"),
+                ex("Lee lo que escribe el usuario", "string nombre = Console.___();", "ReadLine",
+                   "ReadLine devuelve el texto que escribió el usuario.",
+                   "ReadLine", "Input", "Scan", "GetLine"),
+                ex("Recorre una lista", "foreach (var x ___ lista) {", "in",
+                   "foreach recorre cada elemento usando la palabra in.",
+                   "in", "of", "from", "as"),
+                ex("Representa la ausencia de valor", "string texto = ___;", "null",
+                   "null significa que la variable no apunta a nada.",
+                   "null", "nil", "none", "void")),
+            lv(L, 2, "Clases en C#",
+                ex("Define una clase llamada Perro", "public ___ Perro {", "class",
+                   "class declara una clase en C#.",
+                   "class", "object", "def", "type"),
+                ex("Crea una propiedad de lectura y escritura", "public string Nombre { get; ___; }", "set",
+                   "get lee el valor y set lo modifica.",
+                   "set", "put", "write", "let"),
+                ex("Declara una variable de texto", "___ nombre = \"Ana\";", "string",
+                   "string es el tipo de los textos en C#.",
+                   "string", "text", "str", "varchar"),
+                ex("Crea una lista genérica de enteros", "___<int> numeros = new List<int>();", "List",
+                   "List<T> es la lista dinámica de C#.",
+                   "List", "Array", "Vector", "Collection"))
+        );
+    }
+}
